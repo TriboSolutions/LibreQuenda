@@ -1,6 +1,6 @@
 # The landing's Worker
 
-A Cloudflare Worker, `librequenda-landing`, in Tribo Solutions' account (`tribo2`), publishes
+A Cloudflare Worker, `librequenda`, in Tribo Solutions' account (`tribo2`), publishes
 [librequenda.app](https://librequenda.app):
 
 - `../dist/` (the Astro build) is served as static assets. What Caddy did on the server, `index.ts` does

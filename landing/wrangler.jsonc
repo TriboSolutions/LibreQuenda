@@ -2,7 +2,7 @@
 // Markdown copy of each page). Deploys and the one-time setup: worker/README.md.
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "librequenda-landing",
+	"name": "librequenda",
 	"main": "worker/index.ts",
 	"compatibility_date": "2026-12-01",
 	"account_id": "48f5e51c520705f574d43283267419ec", // Tribo Solutions (tribo2)
