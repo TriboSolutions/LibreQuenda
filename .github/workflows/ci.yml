@@ -6,6 +6,8 @@
 #  No deployment: the server pulls them with docker-compose.yaml.
 #  The Android app is linted and built (the debug APK is kept as an artifact);
 #  on version tags a signed release APK goes to the GitHub release.
+#  The landing page (librequenda.app) is built and its Worker tested; Cloudflare
+#  deploys it from main (Workers Builds, landing/worker/README.md).
 #
 #  Minutes: on a pull request each job runs only when its part changed (see the
 #  "changes" job), and the images only when what they are built from changed.
@@ -43,6 +45,7 @@ jobs:
       web: ${{ steps.filter.outputs.web == 'true' || github.event_name != 'pull_request' }}
       android: ${{ steps.filter.outputs.android == 'true' || github.event_name != 'pull_request' }}
       voice: ${{ steps.filter.outputs.voice == 'true' || github.event_name != 'pull_request' }}
+      landing: ${{ steps.filter.outputs.landing == 'true' || github.event_name != 'pull_request' }}
       images: ${{ steps.filter.outputs.images == 'true' || github.event_name != 'pull_request' }}
     steps:
       - uses: dorny/paths-filter@v3
@@ -67,6 +70,10 @@ jobs:
             voice:
               - "voice/**"
               - ".github/workflows/**"
+            landing:
+              - "landing/**"
+              - "docs/screenshots/**" # the landing shows them
+              - ".github/workflows/**"
             images:
               - "**/dockerfile"
               - "**/.dockerignore"
@@ -83,8 +90,6 @@ jobs:
               - "db/*.sh"
               - "zitadel/*.sh"
               - "backup/**"
-              - "landing/**"
-              - "docs/screenshots/**" # the landing shows them
               - ".github/workflows/**"
 
   api:
@@ -281,6 +286,45 @@ jobs:
       - name: Test
         run: uv run pytest
 
+  # The landing page: built, its Worker tested and the deploy checked, nothing published.
+  # Cloudflare deploys it from main (Workers Builds); see landing/worker/README.md.
+  landing:
+    name: Landing (Cloudflare)
+    needs: changes
+    if: needs.changes.outputs.landing == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: landing
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # the sitemap dates come from git history (landing/scripts/gen-lastmod.mjs)
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: landing/package.json # the version in "packageManager"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: landing/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Worker (tests and types)
+        run: pnpm test && pnpm typecheck:worker
+
+      - name: Build
+        run: pnpm build
+
+      - name: The deploy is valid (wrangler --dry-run, uploads nothing)
+        run: pnpm check:worker
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
   images:
     name: Image ${{ matrix.image }}
     # after the API and the web pass (or were not needed); on a pull request, only
@@ -318,22 +362,10 @@ jobs:
           - image: voice # the voice line, CPU; the CUDA variant is built with VARIANT=cuda (docs/voice.md)
             context: voice
             dockerfile: voice/dockerfile
-          - image: landing # the project's static landing page
-            context: .
-            dockerfile: landing/dockerfile
     env:
       PUBLISH: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
     steps:
       - uses: actions/checkout@v5
-        with:
-          # the landing's sitemap dates come from git history (landing/scripts/gen-lastmod.mjs)
-          fetch-depth: ${{ matrix.image == 'landing' && 0 || 1 }}
-
-      # Docker has no .git: the dates are written here and go into the image with the code
-      - name: Landing page dates
-        if: matrix.image == 'landing'
-        working-directory: landing
-        run: node scripts/gen-lastmod.mjs
 
       - uses: docker/setup-buildx-action@v4
 

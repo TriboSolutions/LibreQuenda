@@ -1,0 +1,5 @@
+# Dependencies pnpm lets run their install scripts (without this, `pnpm install` fails in CI and on
+# Cloudflare): wrangler's runtime and bundler.
+allowBuilds:
+  esbuild: true
+  workerd: true

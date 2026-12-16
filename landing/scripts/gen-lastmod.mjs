@@ -2,8 +2,8 @@
 // its content comes from. The sitemap's <lastmod> and the pages' dateModified are then real
 // (Google ignores dates that change on every build), and `pnpm indexnow` only sends what changed.
 //
-// It needs git history: CI runs it before building the image (full checkout), and `pnpm build`
-// runs it locally. Inside Docker there is no .git: the committed file is left as it is.
+// It needs git history: `pnpm build` runs it (full checkout in CI, `pnpm build:cf` on Cloudflare)
+// and locally. Without history the committed file is left as it is.
 import { execFileSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 
