@@ -19,15 +19,20 @@ RUN pnpm build
 
 
 # --- Caddy with the rate-limit module (per-IP limits on sign-up and sign-in) ---
-FROM caddy:2.11.7-builder-alpine AS caddy-builder
+FROM caddy:2.11.9-builder-alpine AS caddy-builder
 
-# github.com/mholt/caddy-ratelimit (Apache-2.0) has no recent release: pinned to a commit
-RUN xcaddy build v2.11.7 \
-	--with github.com/mholt/caddy-ratelimit@5625512f24f6f59d6f64fb3aafe5eecff0b286db
+# github.com/mholt/caddy-ratelimit (Apache-2.0) has no recent release: pinned to a commit.
+# x/net and klauspost/compress are raised over Caddy 2.11.9's own (x/net 0.60.0, compress 1.20.1)
+# for CVE-2026-78661, CVE-2026-97044, CVE-2026-97047 and CVE-2026-116591; drop both lines once a
+# Caddy release ships these versions or newer.
+RUN xcaddy build v2.11.9 \
+	--with github.com/mholt/caddy-ratelimit@5625512f24f6f59d6f64fb3aafe5eecff0b286db \
+	--replace golang.org/x/net=golang.org/x/net@v0.64.0 \
+	--replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2
 
 
 # --- Caddy: serves the SPA and proxies the API and Zitadel ---
-FROM caddy:2.11.7-alpine
+FROM caddy:2.11.9-alpine
 
 # security fixes released after the base image was built
 RUN apk upgrade --no-cache
