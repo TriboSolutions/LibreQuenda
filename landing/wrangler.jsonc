@@ -7,15 +7,16 @@
 	"compatibility_date": "2026-12-01",
 	"account_id": "48f5e51c520705f574d43283267419ec", // Tribo Solutions (tribo2)
 
-	// *.workers.dev and each branch's preview URL are for testing; the Worker marks them noindex
-	"workers_dev": true,
+	// The site: librequenda.app, with www redirected to it by the Worker. Cloudflare creates and
+	// owns these two DNS records; there must be no other record for either name in the zone.
+	"routes": [
+		{ "pattern": "librequenda.app", "custom_domain": true },
+		{ "pattern": "www.librequenda.app", "custom_domain": true }
+	],
+	// Each branch's preview URL is for testing (the Worker marks it noindex). No *.workers.dev
+	// address: the site has its domain.
+	"workers_dev": false,
 	"preview_urls": true,
-
-	// Uncomment once the librequenda.app zone is active on Cloudflare (nameservers changed at Hostinger).
-	// "routes": [
-	// 	{ "pattern": "librequenda.app", "custom_domain": true },
-	// 	{ "pattern": "www.librequenda.app", "custom_domain": true }
-	// ],
 
 	"assets": {
 		"directory": "./dist",
