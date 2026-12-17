@@ -42,9 +42,11 @@ with `wrangler deploy --dry-run`; it never deploys.
 1. **Workers Builds:** Workers & Pages › Create › Import a repository › `TriboSolutions/LibreQuenda`, with
    the settings above.
 2. **Domain:** add `librequenda.app` to the account (Cloudflare imports the DNS records: check they are all
-   there, mail included) and change the nameservers at Hostinger to Cloudflare's.
-3. Once the zone is active: uncomment `routes` in `../wrangler.jsonc`, set `workers_dev` to `false` and merge
-   to `main`. Check the site and `curl -H 'Accept: text/markdown' https://librequenda.app/`.
+   there, mail included), change the nameservers at Hostinger to Cloudflare's, and set SSL/TLS to
+   **Full (strict)** (the other names still go to the AWS server, which has its own certificates).
+3. Once the zone is active: delete the zone's `librequenda.app` and `www` records (a Custom Domain will not
+   take a name that already has one), then deploy with `routes` in `../wrangler.jsonc`; Cloudflare adds
+   proxied records for both names. Check the site and `curl -H 'Accept: text/markdown' https://librequenda.app/`.
 4. **SEO:** turn off "Block AI bots" / AI Crawl Control on the zone (new zones have it on, and it would
    override `robots.txt`).
 5. Stop the landing container on the AWS server.
