@@ -42,9 +42,11 @@ services:
       TZ: Europe/Madrid
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
-      interval: 4s
+      interval: 30s
+      start_period: 60s
+      start_interval: 2s # quick checks only until it is healthy
       timeout: 2s
-      retries: 5
+      retries: 3
     restart: unless-stopped
     volumes:
       - postgres_data:/var/lib/postgresql
@@ -114,9 +116,11 @@ services:
         condition: service_healthy
     healthcheck:
       test: [ "CMD", "sh", "-c", "curl -f http://localhost:8000/health/api && curl -f http://localhost:8000/health/db" ]
-      interval: 2s
+      interval: 30s
+      start_period: 60s
+      start_interval: 2s # quick checks only until it is healthy
       timeout: 2s
-      retries: 5
+      retries: 3
     restart: unless-stopped
 
   # ============================================================
@@ -216,10 +220,11 @@ services:
       ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_FROMNAME: LibreQuenda
     healthcheck:
       test: [ "CMD", "/app/zitadel", "ready" ]
-      interval: 10s
+      interval: 30s
+      start_interval: 2s # quick checks only until it is healthy
       timeout: 30s
-      retries: 12
-      start_period: 20s
+      retries: 3
+      start_period: 120s
     volumes:
       - zitadel-admin:/zitadel/admin:rw
       - zitadel-login-client:/zitadel/login-client:rw
@@ -249,10 +254,11 @@ services:
       API_CACHE_CONFIG: '{"getBrandingSettings":1}'
     healthcheck:
       test: [ "CMD", "/bin/sh", "-c", "node /app/healthcheck.mjs http://localhost:3000/ui/v2/login/healthy" ]
-      interval: 10s
+      interval: 30s
+      start_interval: 2s # quick checks only until it is healthy
       timeout: 30s
-      retries: 12
-      start_period: 20s
+      retries: 3
+      start_period: 120s
     volumes:
       - zitadel-login-client:/zitadel/login-client:ro
     depends_on:
@@ -326,9 +332,11 @@ services:
       - garage_data:/var/lib/garage/data
     healthcheck:
       test: [ "CMD", "/garage", "status" ]
-      interval: 5s
+      interval: 30s
+      start_period: 60s
+      start_interval: 2s # quick checks only until it is healthy
       timeout: 5s
-      retries: 12
+      retries: 3
     restart: unless-stopped
 
   # ============================================================
